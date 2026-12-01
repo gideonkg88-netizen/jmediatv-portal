@@ -98,7 +98,7 @@ class TitleController extends Controller
         $request->validate(['image' => 'required|file|mimetypes:image/jpeg,image/png,image/webp|max:5120']);
         $api->upload("/portal/titles/{$title}/images/{$kind}", $request->file('image'));
         return redirect()->route('titles.show', ['title' => $title, 'tab' => 'details'])
-            ->with('status', ucfirst($kind) . ' updated.');
+            ->with('status', ucfirst(str_replace('_', ' ', $kind)) . ' updated.');
     }
 
     public function addVideo(Request $request, JammoApi $api, int $title)

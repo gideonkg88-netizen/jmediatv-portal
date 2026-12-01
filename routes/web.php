@@ -49,7 +49,7 @@ Route::middleware('portal:manage_content')->group(function () {
     Route::post('/titles', [TitleController::class, 'store'])->name('titles.store');
     Route::patch('/titles/{title}', [TitleController::class, 'update'])->whereNumber('title')->name('titles.update');
     Route::post('/titles/{title}/images/{kind}', [TitleController::class, 'uploadImage'])
-        ->whereNumber('title')->whereIn('kind', ['poster', 'backdrop'])->name('titles.image');
+        ->whereNumber('title')->whereIn('kind', ['poster', 'backdrop', 'thumbnail', 'mobile_backdrop'])->name('titles.image');
     Route::post('/titles/{title}/videos', [TitleController::class, 'addVideo'])->whereNumber('title')->name('titles.videos.store');
 });
 

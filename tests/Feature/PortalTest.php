@@ -405,4 +405,27 @@ class PortalTest extends TestCase
             ->assertSee('Directed by Sarah Wambui')->assertSee('Nairobi Noir Pictures')
             ->assertDontSee('name="cast"', false);
     }
+
+    public function test_staff_upload_all_four_artwork_shapes(): void
+    {
+        $title = ['id' => 7, 'slug' => 'deepfake', 'kind' => 'film', 'name' => 'Deepfake', 'synopsis' => '', 'year' => 2025,
+            'release_date' => null, 'genres' => [], 'rating' => null, 'poster' => '/images/titles/p.jpg', 'backdrop' => null,
+            'thumbnail' => '/images/titles/t.jpg', 'mobile_backdrop' => null, 'published' => true, 'creator_id' => 'u1',
+            'creator_name' => 'Wanjiku', 'creator_share_pct' => 70.0, 'contract_status' => 'active',
+            'created_at' => '2026-11-20T10:00:00Z', 'cast' => [], 'production' => []];
+        Http::fake([
+            self::API . '/portal/titles/7/images/*' => Http::response(['mobile_backdrop' => '/images/titles/m.jpg']),
+            self::API . '/portal/titles/7*' => Http::response(['title' => $title, 'year' => 2026, 'months' => [],
+                'totals' => ['unique_hours' => 0, 'plays' => 0, 'creator_payout_kes' => 0], 'videos' => []]),
+            self::API . '/portal/creators*' => Http::response([]),
+        ]);
+        $this->signedInAs('staff')->get('/titles/7?tab=details')->assertOk()
+            ->assertSee('Thumbnail')->assertSee('Mobile backdrop')->assertSee('9:16')
+            ->assertSee('/titles/7/images/mobile_backdrop', false);
+        $file = \Illuminate\Http\UploadedFile::fake()->image('m.jpg', 1080, 1920);
+        $this->signedInAs('staff')->post('/titles/7/images/mobile_backdrop', ['image' => $file])
+            ->assertSessionHas('status', 'Mobile backdrop updated.');
+        Http::assertSent(fn ($r) => str_ends_with($r->url(), '/portal/titles/7/images/mobile_backdrop'));
+        $this->signedInAs('staff')->post('/titles/7/images/banner', ['image' => $file])->assertNotFound();
+    }
 }

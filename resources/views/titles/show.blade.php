@@ -7,6 +7,13 @@
     $tot = $d['totals'];
     $poster = api_image($t['poster']);
     $backdrop = api_image($t['backdrop']);
+    // The four artwork shapes the apps and website use.
+    $artwork = [
+        'poster' => ['Poster', 'Portrait, 2:3, e.g. 600×900. Poster cards and Top 10', $poster],
+        'backdrop' => ['Backdrop', 'Landscape, 16:9, e.g. 1920×1080. TV and desktop hero, details page', $backdrop],
+        'thumbnail' => ['Thumbnail', 'Landscape, 16:9, small, e.g. 800×450. Continue watching and episode cards', api_image($t['thumbnail'] ?? null)],
+        'mobile_backdrop' => ['Mobile backdrop', 'Portrait, 9:16, e.g. 1080×1920. Full-screen hero on phones', api_image($t['mobile_backdrop'] ?? null)],
+    ];
 @endphp
 @section('title', $t['name'])
 
@@ -232,7 +239,7 @@
         </form>
 
         <div>
-            @foreach (['poster' => ['Poster', 'Portrait, 2:3, e.g. 1000×1500', $poster], 'backdrop' => ['Backdrop', 'Landscape, 16:9, e.g. 1920×1080', $backdrop]] as $kind => [$label, $hint, $url])
+            @foreach ($artwork as $kind => [$label, $hint, $url])
                 <form class="card" method="post" enctype="multipart/form-data" action="{{ route('titles.image', ['title' => $t['id'], 'kind' => $kind]) }}">
                     @csrf
                     <h2 style="margin-bottom: 12px">{{ $label }}</h2>
