@@ -160,3 +160,28 @@ input:focus, select:focus, textarea:focus { outline: 2px solid rgba(109, 40, 217
 
 .grid + .card, .card + .grid { margin-top: 18px; }
 input[type=radio], input[type=checkbox] { accent-color: var(--primary); }
+
+/* Cast editor on the title form: one row per person, labelled boxes. */
+.cast-editor { border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px 16px; margin: 0 0 16px; min-width: 0; }
+.cast-editor legend { font-weight: 700; padding: 0 6px; }
+.cast-head, .cast-row { display: grid; grid-template-columns: 24px minmax(0, 1.3fr) minmax(0, 1.3fr) minmax(0, .9fr) minmax(0, 1.3fr) auto; gap: 10px; align-items: center; }
+.cast-row input { width: 100%; }
+.cast-head { font-size: 12px; font-weight: 700; color: var(--muted, #6b6480); text-transform: uppercase; letter-spacing: .04em; padding: 0 0 6px; }
+.cast-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.cast-row { padding: 8px 0; border-top: 1px dashed var(--line); }
+.cast-row .field { margin: 0; }
+.cast-row .field label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.cast-num { font-weight: 700; color: var(--muted, #6b6480); text-align: center; }
+.cast-actions { display: flex; gap: 4px; }
+.cast-actions .icon { width: 30px; height: 30px; border-radius: 6px; border: 1px solid #d8d2e6; background: #fff; cursor: pointer; font: inherit; line-height: 1; }
+.cast-actions .icon:hover { background: var(--primary-soft, #f1ebfe); }
+.cast-actions .icon.danger { color: var(--bad, #c0264a); }
+@media (max-width: 900px) {
+    .cast-head { display: none; }
+    .cast-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+    .cast-row .field label { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
+    .cast-num { grid-column: 1 / -1; text-align: left; padding: 0; }
+    .cast-num::before { content: "Cast member "; }
+    .cast-actions { grid-column: 1 / -1; }
+}
+@media (max-width: 600px) { .cast-row { grid-template-columns: minmax(0, 1fr); } }

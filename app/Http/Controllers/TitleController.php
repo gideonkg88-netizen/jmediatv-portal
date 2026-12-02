@@ -56,6 +56,7 @@ class TitleController extends Controller
             'creator_share_pct' => 'nullable|numeric|min:0|max:100',
             'contract_status' => 'nullable|in:active,expired',
         ] + self::CREDIT_RULES);
+        self::checkCast($request);
         $terms = portal_can('manage_terms') ? [
             'creator_share_pct' => isset($data['creator_share_pct']) ? (float) $data['creator_share_pct'] : null,
             'contract_status' => $data['contract_status'] ?? 'active',
@@ -88,6 +89,7 @@ class TitleController extends Controller
             'contract_status' => portal_can('manage_terms') ? 'required|in:active,expired' : 'prohibited',
             'published' => 'nullable|boolean',
         ] + self::CREDIT_RULES);
+        self::checkCast($request);
         $terms = portal_can('manage_terms') ? [
             'creator_share_pct' => (float) $data['creator_share_pct'],
             'contract_status' => $data['contract_status'],
@@ -152,7 +154,11 @@ class TitleController extends Controller
 
     private const CREDIT_RULES = [
         'release_date' => 'nullable|date_format:Y-m-d',
-        'cast' => 'nullable|string|max:20000',
+        'cast' => 'nullable',
+        'cast.*.name' => 'nullable|string|max:200',
+        'cast.*.character' => 'nullable|string|max:200',
+        'cast.*.role' => 'nullable|string|max:60',
+        'cast.*.photo' => 'nullable|string|max:500',
         'production_companies' => 'nullable|string|max:1000',
         'production_directors' => 'nullable|string|max:1000',
         'production_producers' => 'nullable|string|max:1000',
@@ -177,21 +183,48 @@ class TitleController extends Controller
         ], fn ($v) => $v !== null && $v !== []) + (is_array($extra) ? $extra : []);
         return [
             'release_date' => ($data['release_date'] ?? null) ?: null,
-            'cast' => self::cast($data['cast'] ?? ''),
+            'cast' => self::cast($data['cast'] ?? null),
             'production' => (object) $production,
         ];
     }
 
-    /** "Name | Character | Role | photo" lines -> cast members, in order. */
-    private static function cast(string $text): array
+    /**
+     * Cast rows from the form (cast[0][name], cast[0][character], ...) -> cast members in billing
+     * order. Empty rows are dropped. Older "Name | Character | Role | photo" text still works.
+     */
+    private static function cast(array|string|null $cast): array
     {
-        return collect(preg_split('/\r?\n/', $text))
-            ->map(fn ($line) => array_map('trim', explode('|', $line)))
-            ->filter(fn ($parts) => $parts[0] !== '')
-            ->map(fn ($p) => array_filter([
-                'name' => $p[0], 'character' => $p[1] ?? null, 'role' => $p[2] ?? null, 'photo' => $p[3] ?? null,
-            ], fn ($v) => $v !== null && $v !== ''))
+        if (is_string($cast)) {
+            $cast = collect(preg_split('/\r?\n/', $cast))
+                ->map(fn ($line) => array_map('trim', explode('|', $line)))
+                ->map(fn ($p) => ['name' => $p[0], 'character' => $p[1] ?? null, 'role' => $p[2] ?? null, 'photo' => $p[3] ?? null])
+                ->all();
+        }
+        return collect($cast ?? [])
+            ->map(fn ($c) => array_map(fn ($v) => is_string($v) ? trim($v) : null, array_intersect_key((array) $c,
+                array_flip(['name', 'character', 'role', 'photo']))))
+            ->filter(fn ($c) => ($c['name'] ?? '') !== '')
+            ->map(fn ($c) => array_filter($c, fn ($v) => $v !== null && $v !== ''))
+            ->map(fn ($c) => ['name' => $c['name']] + $c) // name first
             ->values()->all();
+    }
+
+    /** A cast row with a character, role or photo but no actor's name is a mistake, not an empty row. */
+    private static function checkCast(Request $request): void
+    {
+        $rows = $request->input('cast');
+        if (!is_array($rows)) {
+            return;
+        }
+        foreach (array_values($rows) as $i => $c) {
+            $c = (array) $c;
+            $filled = trim((string) ($c['character'] ?? '')) . trim((string) ($c['role'] ?? '')) . trim((string) ($c['photo'] ?? ''));
+            if (trim((string) ($c['name'] ?? '')) === '' && $filled !== '') {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'cast' => 'Cast member ' . ($i + 1) . ": enter the actor's name, or clear the row.",
+                ]);
+            }
+        }
     }
 
     /** "Drama, thriller" -> ["drama", "thriller"] */

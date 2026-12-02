@@ -432,4 +432,30 @@ class PortalTest extends TestCase
             && $r['thumbnail'] === 'deep_fake.jpeg' && empty($r->data()['poster'] ?? null));
         $this->signedInAs('finance')->put('/titles/7/artwork', [])->assertForbidden();
     }
+
+    public function test_cast_is_entered_as_labelled_rows(): void
+    {
+        Http::fake([
+            self::API . '/portal/titles' => Http::response(['id' => 9], 201),
+            self::API . '/portal/creators*' => Http::response([]),
+            self::API . '/portal/me' => Http::response(['id' => 's1', 'role' => 'staff']),
+        ]);
+        $this->signedInAs('staff')->get('/titles/new')->assertOk()
+            ->assertSee("Actor's name", false)->assertSee('Character they play')->assertSee('Photo (optional)')
+            ->assertSee('+ Add cast member')->assertSee('name="cast[0][name]"', false)->assertDontSee('<textarea id="cast"', false);
+
+        $this->signedInAs('staff')->post('/titles', ['name' => 'Deepfake', 'kind' => 'film', 'cast' => [
+            ['name' => ' Wanjiru Kamau ', 'character' => 'Nia Mwende', 'role' => 'Lead', 'photo' => ''],
+            ['name' => '', 'character' => '', 'role' => '', 'photo' => ''],          // the spare empty row
+            ['name' => 'Brian Ochieng', 'character' => 'Detective Otieno', 'role' => '', 'photo' => 'https://x.test/b.jpg'],
+        ]])->assertRedirect('/titles/9?tab=details');
+        Http::assertSent(fn (Request $r) => $r->url() === self::API . '/portal/titles' && $r['cast'] === [
+            ['name' => 'Wanjiru Kamau', 'character' => 'Nia Mwende', 'role' => 'Lead'],
+            ['name' => 'Brian Ochieng', 'character' => 'Detective Otieno', 'photo' => 'https://x.test/b.jpg'],
+        ]);
+
+        $this->signedInAs('staff')->from('/titles/new')->post('/titles', ['name' => 'X', 'kind' => 'film', 'cast' => [
+            ['name' => 'A'], ['name' => '', 'character' => 'Nia'],
+        ]])->assertSessionHasErrors(['cast' => "Cast member 2: enter the actor's name, or clear the row."]);
+    }
 }
