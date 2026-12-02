@@ -2,7 +2,7 @@
 @section('title', 'Dashboard')
 
 @php
-    $staff = portal_can('view_catalog'); // JammoTV team (admin, staff, finance): sees every title
+    $staff = portal_can('view_catalog'); // JTV team (admin, staff, finance): sees every title
     $money = portal_can('view_revenue') || $portalUser['role'] === 'creator'; // earnings: admin, finance, the creator
     $pool = portal_can('view_revenue'); // pool, shares, platform cut, subscription revenue: admin, finance
     $cur = $overview['current'];
@@ -13,7 +13,7 @@
 @section('content')
 <div class="page-head">
     <div>
-        <h1>{{ $staff && !$creatorId ? 'JammoTV performance' : 'How your titles are doing' }}</h1>
+        <h1>{{ $staff && !$creatorId ? 'JTV performance' : 'How your titles are doing' }}</h1>
         <p class="muted">{{ month_label($month) }} · @if ($pool)Earnings count unique watch time only. Repeat views are shown but not paid.@elseif ($staff)How the catalogue is being watched.@else Earnings are based on watchtime (hrs).@endif</p>
     </div>
     <form class="toolbar" method="get">

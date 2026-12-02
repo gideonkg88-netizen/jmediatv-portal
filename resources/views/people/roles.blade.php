@@ -9,7 +9,7 @@
 <div class="page-head">
     <div>
         <h1>Roles</h1>
-        <p class="muted">What each role can do in the portal. The JammoTV API enforces these on every request.</p>
+        <p class="muted">What each role can do in the portal. The JTV API enforces these on every request.</p>
     </div>
     <div class="toolbar">
         <a class="btn secondary" href="{{ route('people.index', 'team') }}">Manage team</a>

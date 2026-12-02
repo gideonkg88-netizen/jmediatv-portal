@@ -16,7 +16,7 @@
             @if ($creators)
                 Creators own titles. They sign in to see how their titles perform and what they've earned, and can't change anything.
             @else
-                JammoTV portal users. Portal users are separate from viewers' streaming accounts.
+                JTV portal users. Portal users are separate from viewers' streaming accounts.
             @endif
         </p>
     </div>

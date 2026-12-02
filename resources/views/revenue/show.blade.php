@@ -1,6 +1,6 @@
 @extends('layouts.app')
 @php
-    $staff = portal_can('view_catalog'); // JammoTV team (admin, staff, finance): sees every title
+    $staff = portal_can('view_catalog'); // JTV team (admin, staff, finance): sees every title
     $money = portal_can('view_revenue') || $portalUser['role'] === 'creator'; // earnings: admin, finance, the creator
     $pool = portal_can('view_revenue'); // pool, shares, platform cut, subscription revenue: admin, finance
     $s = $statement['summary'];
@@ -12,7 +12,7 @@
 <div class="page-head">
     <div>
         <h1>{{ $staff ? 'Revenue & payouts' : 'Earnings' }}: {{ month_label($month) }}</h1>
-        <p class="muted">@if ($staff)Calculated by the JammoTV API from unique watch time. Repeat views are not paid.@else Calculated by JammoTV from watchtime (hrs).@endif</p>
+        <p class="muted">@if ($staff)Calculated by the JTV API from unique watch time. Repeat views are not paid.@else Calculated by JTV from watchtime (hrs).@endif</p>
     </div>
     <form class="toolbar" method="get" action="{{ route('revenue.show') }}">
         <a class="btn secondary small" href="{{ route('revenue.show', ['month' => shift_month($month, -1), 'creator' => $creatorId]) }}">‹ Prev</a>

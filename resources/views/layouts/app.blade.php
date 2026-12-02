@@ -3,7 +3,10 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@yield('title', 'Dashboard') · JammoTV Portal</title>
+    <title>@yield('title', 'Dashboard') · JTV Portal</title>
+    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
+    <link rel="icon" type="image/png" href="{{ asset('images/favicon-64.png') }}">
+    <link rel="apple-touch-icon" href="{{ asset('images/apple-touch-icon.png') }}">
     <link rel="stylesheet" href="{{ asset('css/portal.css') }}?v={{ filemtime(public_path('css/portal.css')) }}">
     <script>
         // Laptops: remember whether the menu was hidden, before the page draws (no flash).
@@ -17,12 +20,12 @@
         <button type="button" class="menu-btn" data-menu aria-controls="sidebar" aria-expanded="false" aria-label="Menu">
             <span></span><span></span><span></span>
         </button>
-        <div class="brand">Jammo<span>TV</span> Portal</div>
+        <a class="brand" href="{{ route('dashboard') }}" aria-label="JTV Portal home"><img class="brand-mark" src="{{ asset('images/jtv-wordmark.png') }}" alt="JTV"><span class="brand-sub">Portal</span></a>
     </header>
     <div class="scrim" data-menu-close></div>
     <aside class="sidebar" id="sidebar">
         <div class="brand-row">
-            <div class="brand">Jammo<span>TV</span> Portal</div>
+            <a class="brand" href="{{ route('dashboard') }}" aria-label="JTV Portal home"><img class="brand-mark" src="{{ asset('images/jtv-wordmark.png') }}" alt="JTV"><span class="brand-sub">Portal</span></a>
             <button type="button" class="collapse-btn" data-collapse title="Hide menu" aria-label="Hide menu">«</button>
         </div>
         <a class="nav {{ request()->routeIs('dashboard') ? 'active' : '' }}" href="{{ route('dashboard') }}">Dashboard</a>

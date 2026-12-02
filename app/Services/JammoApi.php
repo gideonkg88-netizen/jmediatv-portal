@@ -66,7 +66,7 @@ class JammoApi
         return Session::get(self::USER);
     }
 
-    /** JammoTV team (admin, staff or finance), as opposed to a creator. */
+    /** JTV team (admin, staff or finance), as opposed to a creator. */
     public static function isStaff(): bool
     {
         return in_array('view_catalog', self::user()['permissions'] ?? [], true);
@@ -149,7 +149,7 @@ class JammoApi
         if (is_array($detail)) { // validation errors: [{loc, msg, type}]
             $detail = collect($detail)->pluck('msg')->map(fn ($m) => preg_replace('/^Value error, /', '', $m))->implode(' ');
         }
-        $message = $fallback ?? ($detail ?: 'The JammoTV API returned an error (' . $response->status() . ').');
+        $message = $fallback ?? ($detail ?: 'The JTV API returned an error (' . $response->status() . ').');
         return new ApiException($response->status(), $message, $response->json('code'));
     }
 }

@@ -220,3 +220,13 @@ input[type=radio], input[type=checkbox] { accent-color: var(--primary); }
     .cast-actions { grid-column: 1 / -1; }
 }
 @media (max-width: 600px) { .cast-row { grid-template-columns: minmax(0, 1fr); } }
+
+/* JTV logo: the white wordmark on the dark sidebar and top bar, the tile on the sign-in card. */
+.brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; }
+.brand:hover { text-decoration: none; }
+.brand-mark { height: 30px; width: auto; display: block; }
+.brand-sub { color: #fff; font-weight: 700; font-size: 16px; letter-spacing: .3px; padding-left: 10px; border-left: 1px solid rgba(255,255,255,.25); }
+.topbar .brand-mark { height: 26px; }
+.login-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.login-brand img { border-radius: 14px; }
+.login-brand span { font-size: 22px; font-weight: 800; color: var(--ink); }

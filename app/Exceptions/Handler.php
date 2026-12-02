@@ -40,7 +40,7 @@ class Handler extends ExceptionHandler
 
         $this->renderable(function (ConnectionException $e, Request $request) {
             return response()->view('errors.api', [
-                'message' => "Can't reach the JammoTV API at " . config('jammo.api_url') . '. Is it running?',
+                'message' => "Can't reach the JTV API at " . config('jammo.api_url') . '. Is it running?',
             ], 503);
         });
     }

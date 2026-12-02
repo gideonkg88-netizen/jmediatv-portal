@@ -3,15 +3,18 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Sign in · JammoTV Portal</title>
-    <link rel="stylesheet" href="{{ asset('css/portal.css') }}">
+    <title>Sign in · JTV Portal</title>
+    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
+    <link rel="icon" type="image/png" href="{{ asset('images/favicon-64.png') }}">
+    <link rel="apple-touch-icon" href="{{ asset('images/apple-touch-icon.png') }}">
+    <link rel="stylesheet" href="{{ asset('css/portal.css') }}?v={{ filemtime(public_path('css/portal.css')) }}">
 </head>
 <body>
 <div class="login-page">
     <form class="login-card" method="post" action="{{ url('/login') }}">
         @csrf
-        <div class="brand">Jammo<span style="color: var(--pink)">TV</span> Portal</div>
-        <p class="muted" style="margin: 0 0 22px">For JammoTV staff and creators. Use your JammoTV account.</p>
+        <div class="login-brand"><img src="{{ asset('images/jtv-icon-256.png') }}" alt="JTV" width="56" height="56"><span>Portal</span></div>
+        <p class="muted" style="margin: 0 0 22px">For JTV staff and creators. Sign in with your portal account.</p>
         @if (session('status'))
             <div class="flash">{{ session('status') }}</div>
         @endif

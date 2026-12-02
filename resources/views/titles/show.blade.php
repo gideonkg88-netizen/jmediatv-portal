@@ -1,6 +1,6 @@
 @extends('layouts.app')
 @php
-    $staff = portal_can('view_catalog'); // JammoTV team (admin, staff, finance): sees every title
+    $staff = portal_can('view_catalog'); // JTV team (admin, staff, finance): sees every title
     $money = portal_can('view_revenue') || $portalUser['role'] === 'creator'; // earnings: admin, finance, the creator
     $pool = portal_can('view_revenue'); // pool, shares, platform cut, subscription revenue: admin, finance
     $t = $d['title'];
@@ -146,11 +146,11 @@
                 active contract. Content revenue = share × that month's pool. The creator receives
                 {{ (float) $t['creator_share_pct'] }}% of the content revenue.
             @else
-                JammoTV shares each month's creator revenue between titles by watchtime, and you receive your
+                JTV shares each month's creator revenue between titles by watchtime, and you receive your
                 agreed {{ (float) $t['creator_share_pct'] }}% of this title's part.
             @endif
             @if ($pool)Unique means each viewer is counted once for each part of a video, so rewatching earns nothing.@endif
-            Calculated by JammoTV.
+            Calculated by JTV.
             @if ($t['contract_status'] === 'expired')<br><strong>This title's contract has expired, so it currently earns nothing.</strong>@endif
         </p>
         @endif
@@ -171,7 +171,7 @@
         @endif
         <p class="method" style="margin: 16px 0 0">
             @if ($staff)Your role can view titles but not change them. Admins and staff manage titles, artwork and videos.
-            @else JammoTV staff manage titles, artwork and videos. To change anything here, contact your JammoTV account manager.@endif
+            @else JTV staff manage titles, artwork and videos. To change anything here, contact your JTV account manager.@endif
         </p>
     </div>
 @elseif ($tab === 'details')

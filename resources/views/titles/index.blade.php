@@ -2,7 +2,7 @@
 @section('title', 'Titles')
 
 @php
-    $staff = portal_can('view_catalog'); // JammoTV team (admin, staff, finance): sees every title
+    $staff = portal_can('view_catalog'); // JTV team (admin, staff, finance): sees every title
     $money = portal_can('view_revenue') || $portalUser['role'] === 'creator'; // earnings: admin, finance, the creator
     $pool = portal_can('view_revenue'); // pool, shares, platform cut, subscription revenue: admin, finance
     $month = $data['month'];
@@ -41,7 +41,7 @@
             @if ($staff)
                 No titles match.@if (portal_can('manage_content')) <a href="{{ route('titles.create') }}">Add a title</a>.@endif
             @else
-                You don't have any titles yet. JammoTV staff add titles to your account.
+                You don't have any titles yet. JTV staff add titles to your account.
             @endif
         </div>
     @else

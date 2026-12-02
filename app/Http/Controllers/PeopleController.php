@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Services\JammoApi;
 use Illuminate\Http\Request;
 
-/** Admins manage portal users: the JammoTV team (admin, staff, finance) and creators. */
+/** Admins manage portal users: the JTV team (admin, staff, finance) and creators. */
 class PeopleController extends Controller
 {
     public function index(JammoApi $api, string $group)

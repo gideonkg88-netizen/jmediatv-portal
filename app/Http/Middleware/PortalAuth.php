@@ -16,12 +16,12 @@ use Symfony\Component\HttpFoundation\Response;
 class PortalAuth
 {
     private const DENIED = [
-        'view_catalog' => 'This page is for the JammoTV team.',
+        'view_catalog' => 'This page is for the JTV team.',
         'view_revenue' => 'Only admins and finance can see revenue and earnings.',
         'manage_plans' => 'Only admins can create or change plans.',
         'manage_terms' => 'Only admins can change a title\'s revenue split or contract.',
-        'view_people' => 'This page is for the JammoTV team.',
-        'view_billing' => 'This page is for the JammoTV team.',
+        'view_people' => 'This page is for the JTV team.',
+        'view_billing' => 'This page is for the JTV team.',
         'manage_content' => 'Only admins and staff can change titles and videos.',
         'set_pool' => 'Only admins can set the payout pool.',
         'manage_users' => 'Only admins can manage portal users.',

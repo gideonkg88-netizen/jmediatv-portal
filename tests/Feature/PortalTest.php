@@ -56,7 +56,7 @@ class PortalTest extends TestCase
     public function test_guests_are_sent_to_sign_in(): void
     {
         $this->get('/')->assertRedirect('/login');
-        $this->get('/login')->assertOk()->assertSee('JammoTV Portal');
+        $this->get('/login')->assertOk()->assertSee('JTV Portal')->assertSee('images/jtv-icon-256.png', false);
     }
 
     public function test_creator_signs_in_and_sees_their_earnings(): void
@@ -114,7 +114,7 @@ class PortalTest extends TestCase
         $this->signedInAs('creator')->get('/payments')->assertForbidden();
         $this->signedInAs('creator')->get('/titles/7/videos/3/viewers')->assertForbidden();
         $this->signedInAs('creator')->get('/titles/new')->assertForbidden();
-        // Creators can't edit titles, upload artwork or add videos: JammoTV staff do.
+        // Creators can't edit titles, upload artwork or add videos: JTV staff do.
         $this->signedInAs('creator')->patch('/titles/7', ['name' => 'Changed'])->assertForbidden();
         $this->signedInAs('creator')->put('/titles/7/artwork')->assertForbidden();
         $this->signedInAs('creator')->post('/titles/7/videos', ['name' => 'x'])->assertForbidden();
@@ -131,7 +131,7 @@ class PortalTest extends TestCase
     public function test_api_down_shows_a_clear_error(): void
     {
         Http::fake(fn () => throw new \Illuminate\Http\Client\ConnectionException('refused'));
-        $this->signedInAs('staff')->get('/')->assertStatus(503)->assertSee("Can't reach the JammoTV API");
+        $this->signedInAs('staff')->get('/')->assertStatus(503)->assertSee("Can't reach the JTV API");
     }
 
     public function test_admins_set_the_payout_pool(): void
