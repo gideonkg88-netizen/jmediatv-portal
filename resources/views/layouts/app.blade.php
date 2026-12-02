@@ -4,12 +4,27 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', 'Dashboard') · JammoTV Portal</title>
-    <link rel="stylesheet" href="{{ asset('css/portal.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/portal.css') }}?v={{ filemtime(public_path('css/portal.css')) }}">
+    <script>
+        // Laptops: remember whether the menu was hidden, before the page draws (no flash).
+        try { if (localStorage.getItem('portal.nav') === 'collapsed') document.documentElement.classList.add('nav-collapsed'); } catch (e) {}
+    </script>
 </head>
 <body>
 <div class="shell">
-    <aside class="sidebar">
+    {{-- Phones: a slim bar with the menu button; the sidebar slides in over the page. --}}
+    <header class="topbar">
+        <button type="button" class="menu-btn" data-menu aria-controls="sidebar" aria-expanded="false" aria-label="Menu">
+            <span></span><span></span><span></span>
+        </button>
         <div class="brand">Jammo<span>TV</span> Portal</div>
+    </header>
+    <div class="scrim" data-menu-close></div>
+    <aside class="sidebar" id="sidebar">
+        <div class="brand-row">
+            <div class="brand">Jammo<span>TV</span> Portal</div>
+            <button type="button" class="collapse-btn" data-collapse title="Hide menu" aria-label="Hide menu">«</button>
+        </div>
         <a class="nav {{ request()->routeIs('dashboard') ? 'active' : '' }}" href="{{ route('dashboard') }}">Dashboard</a>
         <a class="nav {{ request()->routeIs('titles.*') ? 'active' : '' }}" href="{{ route('titles.index') }}">
             {{ portal_can('view_catalog') ? 'Titles' : 'My titles' }}
@@ -51,6 +66,29 @@
         @yield('content')
     </main>
 </div>
+<script>
+    (() => {
+        const root = document.documentElement;
+        const btn = document.querySelector('[data-menu]');
+        const wide = window.matchMedia('(min-width: 901px)');
+        const remember = (v) => { try { localStorage.setItem('portal.nav', v); } catch (e) {} };
+        const setOpen = (open) => {
+            root.classList.toggle('nav-open', open);
+            btn.setAttribute('aria-expanded', String(open));
+        };
+        // Laptops: ☰ brings the sidebar back and « hides it. Phones: ☰ slides the menu in and out.
+        btn.addEventListener('click', () => {
+            if (wide.matches) { root.classList.remove('nav-collapsed'); remember('open'); }
+            else setOpen(!root.classList.contains('nav-open'));
+        });
+        document.querySelector('[data-collapse]').addEventListener('click', () => {
+            root.classList.add('nav-collapsed'); remember('collapsed');
+        });
+        document.querySelector('[data-menu-close]').addEventListener('click', () => setOpen(false));
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
+        wide.addEventListener('change', () => setOpen(false));
+    })();
+</script>
 @stack('scripts')
 </body>
 </html>
