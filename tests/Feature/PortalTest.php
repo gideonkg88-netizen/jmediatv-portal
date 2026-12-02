@@ -116,7 +116,7 @@ class PortalTest extends TestCase
         $this->signedInAs('creator')->get('/titles/new')->assertForbidden();
         // Creators can't edit titles, upload artwork or add videos: JammoTV staff do.
         $this->signedInAs('creator')->patch('/titles/7', ['name' => 'Changed'])->assertForbidden();
-        $this->signedInAs('creator')->post('/titles/7/images/poster')->assertForbidden();
+        $this->signedInAs('creator')->put('/titles/7/artwork')->assertForbidden();
         $this->signedInAs('creator')->post('/titles/7/videos', ['name' => 'x'])->assertForbidden();
         $this->signedInAs('creator')->put('/revenue/2026-11/pool', ['mode' => 'override'])->assertForbidden();
         Http::assertNothingSent();
@@ -219,7 +219,7 @@ class PortalTest extends TestCase
         Http::fake();
         $this->signedInAs('finance')->get('/titles/new')->assertForbidden();
         $this->signedInAs('finance')->patch('/titles/7', ['name' => 'x'])->assertForbidden();
-        $this->signedInAs('finance')->post('/titles/7/images/poster')->assertForbidden();
+        $this->signedInAs('finance')->put('/titles/7/artwork')->assertForbidden();
         $this->signedInAs('finance')->post('/titles/7/videos', ['name' => 'x'])->assertForbidden();
         $this->signedInAs('finance')->put('/revenue/2026-11/pool', ['mode' => 'override', 'amount_kes' => 1])->assertForbidden();
         $this->signedInAs('finance')->get('/people/team')->assertForbidden();
@@ -406,7 +406,7 @@ class PortalTest extends TestCase
             ->assertDontSee('name="cast"', false);
     }
 
-    public function test_staff_upload_all_four_artwork_shapes(): void
+    public function test_staff_map_artwork_from_the_hls_folder(): void
     {
         $title = ['id' => 7, 'slug' => 'deepfake', 'kind' => 'film', 'name' => 'Deepfake', 'synopsis' => '', 'year' => 2025,
             'release_date' => null, 'genres' => [], 'rating' => null, 'poster' => '/images/titles/p.jpg', 'backdrop' => null,
@@ -414,18 +414,22 @@ class PortalTest extends TestCase
             'creator_name' => 'Wanjiku', 'creator_share_pct' => 70.0, 'contract_status' => 'active',
             'created_at' => '2026-11-20T10:00:00Z', 'cast' => [], 'production' => []];
         Http::fake([
-            self::API . '/portal/titles/7/images/*' => Http::response(['mobile_backdrop' => '/images/titles/m.jpg']),
+            self::API . '/portal/titles/7/artwork' => fn ($r) => $r->method() === 'GET'
+                ? Http::response(['folder' => 'DEEPFAKE_hls', 'files' => [
+                    ['name' => 'deepfake_mobile_backdrop_1080x1920.jpg', 'matches' => 'mobile_backdrop'],
+                    ['name' => 'deep_fake.jpeg', 'matches' => null]]])
+                : Http::response(['files' => ['mobile_backdrop' => 'deepfake_mobile_backdrop_1080x1920.jpg', 'thumbnail' => 'deep_fake.jpeg']]),
             self::API . '/portal/titles/7*' => Http::response(['title' => $title, 'year' => 2026, 'months' => [],
                 'totals' => ['unique_hours' => 0, 'plays' => 0, 'creator_payout_kes' => 0], 'videos' => []]),
             self::API . '/portal/creators*' => Http::response([]),
         ]);
         $this->signedInAs('staff')->get('/titles/7?tab=details')->assertOk()
-            ->assertSee('Thumbnail')->assertSee('Mobile backdrop')->assertSee('9:16')
-            ->assertSee('/titles/7/images/mobile_backdrop', false);
-        $file = \Illuminate\Http\UploadedFile::fake()->image('m.jpg', 1080, 1920);
-        $this->signedInAs('staff')->post('/titles/7/images/mobile_backdrop', ['image' => $file])
-            ->assertSessionHas('status', 'Mobile backdrop updated.');
-        Http::assertSent(fn ($r) => str_ends_with($r->url(), '/portal/titles/7/images/mobile_backdrop'));
-        $this->signedInAs('staff')->post('/titles/7/images/banner', ['image' => $file])->assertNotFound();
+            ->assertSee('Mobile backdrop')->assertSee('9:16')->assertSee('DEEPFAKE_hls')
+            ->assertSee('Empty uses deepfake_mobile_backdrop_1080x1920.jpg')->assertDontSee('type="file"', false);
+        $this->signedInAs('staff')->put('/titles/7/artwork', ['thumbnail' => 'deep_fake.jpeg'])
+            ->assertSessionHas('status', 'Artwork set (mobile backdrop: deepfake_mobile_backdrop_1080x1920.jpg, thumbnail: deep_fake.jpeg).');
+        Http::assertSent(fn ($r) => $r->method() === 'PUT' && str_ends_with($r->url(), '/portal/titles/7/artwork')
+            && $r['thumbnail'] === 'deep_fake.jpeg' && empty($r->data()['poster'] ?? null));
+        $this->signedInAs('finance')->put('/titles/7/artwork', [])->assertForbidden();
     }
 }

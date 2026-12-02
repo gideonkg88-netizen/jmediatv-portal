@@ -238,24 +238,45 @@
             <button class="btn" type="submit">Save changes</button>
         </form>
 
-        <div>
+        <form class="card" method="post" action="{{ route('titles.artwork', $t['id']) }}">
+            @csrf
+            @method('PUT')
+            <h2 style="margin-bottom: 4px">Artwork</h2>
+            <p class="muted small" style="margin-top: 0">
+                Images come from the title's HLS folder on the server. Type a file name for each, or leave it empty to
+                match by name (<code>*_mobile_thumbnail_*</code>, <code>*_tv_backdrop_*</code>, <code>*_tv_thumbnail_*</code>,
+                <code>*_mobile_backdrop_*</code>).
+            </p>
+            @if (!empty($files['error']))<p class="muted small">{{ $files['error'] }}</p>@endif
+            <div class="field">
+                <label for="art-folder">HLS folder</label>
+                <input id="art-folder" name="folder" value="{{ old('folder', $files['folder'] ?? '') }}" placeholder="DEEPFAKE_hls">
+                <div class="hint">Relative to the server's HLS root. Defaults to the folder of the title's first video.</div>
+            </div>
+            <datalist id="art-files">
+                @foreach ($files['files'] ?? [] as $f)<option value="{{ $f['name'] }}">@endforeach
+            </datalist>
             @foreach ($artwork as $kind => [$label, $hint, $url])
-                <form class="card" method="post" enctype="multipart/form-data" action="{{ route('titles.image', ['title' => $t['id'], 'kind' => $kind]) }}">
-                    @csrf
-                    <h2 style="margin-bottom: 12px">{{ $label }}</h2>
+                @php($match = collect($files['files'] ?? [])->firstWhere('matches', $kind)['name'] ?? null)
+                <div class="field" style="display: grid; grid-template-columns: 96px 1fr; gap: 12px; align-items: start">
                     @if ($url)
-                        <img src="{{ $url }}" alt="{{ $label }}" style="width: 100%; max-height: 220px; object-fit: contain; border-radius: 8px; background: var(--bg); margin-bottom: 12px">
+                        <img src="{{ $url }}" alt="{{ $label }}" style="width: 96px; height: 72px; object-fit: cover; border-radius: 6px; background: var(--bg)">
                     @else
-                        <p class="muted">No {{ strtolower($label) }} yet.</p>
+                        <div style="width: 96px; height: 72px; border-radius: 6px; background: var(--bg)" title="No {{ strtolower($label) }} yet"></div>
                     @endif
-                    <div class="field">
-                        <input type="file" name="image" accept="image/jpeg,image/png,image/webp" required aria-label="{{ $label }} file">
-                        <div class="hint">{{ $hint }}. JPEG, PNG or WebP up to 5 MB.</div>
+                    <div>
+                        <label for="art-{{ $kind }}">{{ $label }}</label>
+                        <input id="art-{{ $kind }}" name="{{ $kind }}" list="art-files" value="{{ old($kind) }}" autocomplete="off"
+                               placeholder="{{ $match ?? 'file name' }}">
+                        <div class="hint">{{ $hint }}.@if ($match) Empty uses {{ $match }}.@endif</div>
                     </div>
-                    <button class="btn secondary" type="submit">Upload {{ strtolower($label) }}</button>
-                </form>
+                </div>
             @endforeach
-        </div>
+            @if (!empty($files['files']))
+                <p class="muted small">In the folder: {{ collect($files['files'])->pluck('name')->implode(', ') }}</p>
+            @endif
+            <button class="btn secondary" type="submit">Set artwork</button>
+        </form>
     </div>
 @else
     <div class="card">

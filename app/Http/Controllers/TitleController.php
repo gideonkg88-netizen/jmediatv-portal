@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Exceptions\ApiException;
 use App\Services\JammoApi;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -23,7 +24,17 @@ class TitleController extends Controller
         $year = (int) $request->query('year', now()->year);
         $data = $api->get("/portal/titles/{$title}", ['year' => $year]);
         $creators = JammoApi::isStaff() ? $api->get('/portal/creators') : [];
-        return view('titles.show', ['d' => $data, 'year' => $year, 'creators' => $creators, 'tab' => $request->query('tab', 'performance')]);
+        $tab = $request->query('tab', 'performance');
+        // Image files in the title's HLS folder, for the artwork form.
+        $files = null;
+        if ($tab === 'details' && portal_can('manage_content')) {
+            try {
+                $files = $api->get("/portal/titles/{$title}/artwork");
+            } catch (ApiException $e) {
+                $files = ['folder' => null, 'files' => [], 'error' => $e->getMessage()];
+            }
+        }
+        return view('titles.show', ['d' => $data, 'year' => $year, 'creators' => $creators, 'tab' => $tab, 'files' => $files]);
     }
 
     public function create(JammoApi $api)
@@ -93,12 +104,26 @@ class TitleController extends Controller
         return redirect()->route('titles.show', ['title' => $title, 'tab' => 'details'])->with('status', 'Saved.');
     }
 
-    public function uploadImage(Request $request, JammoApi $api, int $title, string $kind)
+    /** Artwork comes from image files in the title's HLS folder on the server: no upload. */
+    public function setArtwork(Request $request, JammoApi $api, int $title)
     {
-        $request->validate(['image' => 'required|file|mimetypes:image/jpeg,image/png,image/webp|max:5120']);
-        $api->upload("/portal/titles/{$title}/images/{$kind}", $request->file('image'));
+        $data = $request->validate([
+            'folder' => 'nullable|string|max:300',
+            'poster' => 'nullable|string|max:255',
+            'backdrop' => 'nullable|string|max:255',
+            'thumbnail' => 'nullable|string|max:255',
+            'mobile_backdrop' => 'nullable|string|max:255',
+        ]);
+        try {
+            $r = $api->put("/portal/titles/{$title}/artwork", array_map(fn ($v) => $v ?: null, $data));
+        } catch (ApiException $e) {
+            return redirect()->route('titles.show', ['title' => $title, 'tab' => 'details'])->withInput()
+                ->withErrors(['artwork' => $e->getMessage()]);
+        }
+        $labels = ['poster' => 'poster', 'backdrop' => 'backdrop', 'thumbnail' => 'thumbnail', 'mobile_backdrop' => 'mobile backdrop'];
+        $used = collect($r['files'] ?? [])->map(fn ($file, $kind) => "{$labels[$kind]}: {$file}")->implode(', ');
         return redirect()->route('titles.show', ['title' => $title, 'tab' => 'details'])
-            ->with('status', ucfirst(str_replace('_', ' ', $kind)) . ' updated.');
+            ->with('status', 'Artwork set (' . $used . ').');
     }
 
     public function addVideo(Request $request, JammoApi $api, int $title)
